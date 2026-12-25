@@ -416,6 +416,8 @@ test('config + models: GET/PUT persist settings and expose effective route', asy
     assert.equal(typeof parsed.effectiveDshDir, 'string')
     assert.equal(typeof parsed.vector, 'object')
     assert.equal(Array.isArray(parsed.vector.backends), true)
+    assert.equal(typeof parsed.homeDir, 'string')
+    assert.equal(typeof parsed.effectiveWorkbuddyDirReal, 'string')
 
     const put = await harness.request('PUT', '/dsh-kb-distill/config', {
       body: {

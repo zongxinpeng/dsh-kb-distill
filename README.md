@@ -59,9 +59,9 @@ dsh plugin --profile web add dsh-kb-distill
 | --- | --- | --- |
 | 整理模型 | 可选范围与主会话一致，允许与主会话不同 | 自动（优先 DeepSeek 对话模型） |
 | 最大输出长度 `maxTokens` | 单次整理 token 上限（512–8192） | `3000` |
-| 知识库根目录 `kbRoot` | 含 `kb/` 与 `scripts/kb_ops.py` 的目录；支持 `~` | 自动探测 `~/KnowledgeHub`、`~/kb`（或环境变量 `KB_HUB`） |
+| 知识库根目录 `kbRoot` | 含 `kb/` 与 `scripts/kb_ops.py` 的目录；支持 `~` | 自动探测 `KB_HUB`、`~/KnowledgeHub`、`~/kb`，Windows 下还会探测各盘根目录的 `X:\KnowledgeHub` |
 | 放入向量数据库 `vectorize` | 保存/追加后是否推卡片到向量后端 | `true`（Chroma） |
-| Python 路径 `pythonPath` | 运行 `kb_ops.py` 的解释器；可填绝对路径或命令名 | 自动探测常见 conda 路径 / `python`（或环境变量 `KB_PYTHON`） |
+| Python 路径 `pythonPath` | 运行 `kb_ops.py` 的解释器；可填绝对路径或命令名 | 自动探测常见 conda 路径与 Windows 各盘 `Anaconda3`/`Miniconda3` 环境（优先含 `chromadb` 的环境），或环境变量 `KB_PYTHON` |
 | WorkBuddy 数据目录 | 含 `workbuddy.db` 与 `projects/` | 自动探测 `~/.workbuddy`（或环境变量 `WORKBUDDY_DATA`） |
 | DSH 数据目录 | 含 `sessions/`（`~/.dsh` 或实际目录） | 自动探测 `~/.dsh`（或环境变量 `DSH_HOME`） |
 | 纯保存目录 `outputDir` | 仅作旧模式 / 关闭入库时的 Markdown 落盘目录 | `~/dsh-kb-notes` |
@@ -160,6 +160,7 @@ kb_ops.py report
   - 向量配置：`<kbRoot>/config/vector.json`
   - 旧模式笔记：`~/dsh-kb-notes/<分类>/<标题>.md`
 - 插件不存储 API Key，不读取 `~/.dsh/.credentials.yaml`。
+- 界面中形如 `~\dsh-kb-notes`、`~\.workbuddy` 的路径，是插件在**当前这台电脑上**按系统用户目录（Windows 为 `C:\Users\<用户名>`）运行时解析后缩略展示的；换一台电脑会显示那台电脑自己的用户目录。仓库和插件代码里不包含任何个人用户名、本机路径或私人知识内容，设置页面里的路径也只在你本机可见。
 
 ## 开发与测试
 
