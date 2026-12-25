@@ -1,0 +1,6 @@
+# dsh bundle layer: mount the knowledge-distill host half (lib/index.js via the
+# package root export); the `dsh.client` declaration in package.json makes the
+# web app load ./lib/client.js as the browser half.
+- insert:
+    - id: dsh-kb-distill
+      name: dsh-kb-distill

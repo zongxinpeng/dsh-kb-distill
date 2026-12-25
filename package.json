@@ -1,0 +1,65 @@
+{
+  "name": "dsh-kb-distill",
+  "version": "0.2.0",
+  "description": "DeepSeek Harness 知识沉淀插件：把 AI 问答整理成单一知识文档并直接写入个人知识库（自动切分检索卡片、同步向量），支持批量整理 WorkBuddy / DSH / DeepSeek 导出会话与增量续整理。",
+  "type": "module",
+  "main": "lib/index.js",
+  "icon": "icon.svg",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/index.js",
+    "lib/prompts.js",
+    "lib/client.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "README.md",
+    "LICENSE",
+    "docs/PUBLISHING.md",
+    "docs/DESIGN-v0.2.md",
+    "assets/icon-180.png",
+    "skills/chat-to-kb/**"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "knowledge-base",
+    "notes",
+    "markdown",
+    "知识库",
+    "知识沉淀",
+    "对话整理",
+    "rag",
+    "chroma"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zongxinpeng/dsh-kb-distill.git"
+  },
+  "homepage": "https://github.com/zongxinpeng/dsh-kb-distill#readme",
+  "bugs": {
+    "url": "https://github.com/zongxinpeng/dsh-kb-distill/issues"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22",
+    "dsh": ">=0.3.0-rc.1 <0.4.0-0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [],
+      "platform": "web",
+      "immediately": true
+    }
+  }
+}
