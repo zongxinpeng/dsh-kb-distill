@@ -615,6 +615,40 @@ test('save (default): ingests into the knowledge base through kb_ops and reports
   }
 })
 
+test('save (default): falls back to a plain note when kb_ops ingest fails', async (t) => {
+  if (!requirePython(t)) return
+  const harness = await createHarness()
+  try {
+    const notesDir = join(harness.home, 'notes')
+    const cfg = await harness.request('PUT', '/dsh-kb-distill/config', {
+      body: { kbRoot: harness.hub, pythonPath: PYTHON, outputDir: notesDir },
+    })
+    assert.equal(cfg.status, 200)
+    writeFileSync(join(harness.hub, 'scripts', 'kb_ops.py'), 'print("{\\"ok\\": false, \\"error\\": \\"mock kb failure\\"}")\n', 'utf8')
+    const res = await harness.request('POST', '/dsh-kb-distill/save', {
+      body: {
+        title: '缓存整理',
+        markdown: '# HTTP 缓存策略对比\n\n正文必须落盘',
+        category: '10-技术笔记',
+        vectorize: true,
+      },
+    })
+    assert.equal(res.status, 200)
+    const saved = JSON.parse(res.text)
+    assert.equal(saved.ok, true)
+    assert.equal(saved.ingest, false)
+    assert.equal(saved.fallback, true)
+    assert.match(saved.warning, /mock kb failure/u)
+    assert.ok(saved.path.startsWith(notesDir))
+    assert.equal(existsSync(saved.path), true)
+    const content = readFileSync(saved.path, 'utf8')
+    assert.match(content, /正文必须落盘/u)
+    assert.match(content, /title: "缓存整理"/u)
+  } finally {
+    await harness.close()
+  }
+})
+
 test('kb routes: tree, category creation, suggest, sync run/report', async (t) => {
   if (!requirePython(t)) return
   const harness = await createHarness()
