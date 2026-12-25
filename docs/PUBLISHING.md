@@ -118,7 +118,7 @@ npm publish --access public
 
 ## 4. 发布后验证
 
-1. **npm 安装**：`dsh plugin --profile web add dsh-kb-distill`（或界面里输入包名安装），刷新后右侧边栏出现「知识沉淀」。
+1. **npm 安装**：`dsh plugin --profile web add dsh-kb-distill`（或界面里输入包名安装），**完全退出并重启 DSH**（桌面端含托盘进程，Web 端重启 `dsh web`）后右侧边栏出现「知识沉淀」。
 2. **GitHub 安装**：`dsh plugin --profile web add https://github.com/zongxinpeng/dsh-kb-distill`。
 3. **功能验收**：
    - 划选一段 AI 回答 → 浮条出现「沉淀为知识」→ 点击后右侧面板填入回答；
