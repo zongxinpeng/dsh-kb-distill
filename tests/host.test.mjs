@@ -11,6 +11,7 @@ import {
   composeNote,
   DEFAULT_CONFIG,
   deriveTitle,
+  describeVectorStore,
   expandPath,
   isTrustedRequest,
   normalizeConfig,
@@ -349,6 +350,44 @@ test('save helpers: deriveTitle and composeNote add frontmatter', () => {
   assert.equal(composeNote({ markdown: existing, title: 'ignored' }), existing)
 })
 
+test('describeVectorStore: resolves local chroma path and reports other backends', () => {
+  const home = mkdtempSync(join(tmpdir(), 'dkd-vec-'))
+  try {
+    const hub = join(home, 'hub')
+    mkdirSync(join(hub, 'config'), { recursive: true })
+    const empty = describeVectorStore('')
+    assert.deepEqual(empty.backends, [])
+    const defaults = describeVectorStore(hub)
+    assert.equal(defaults.configPath, join(hub, 'config', 'vector.json'))
+    assert.equal(defaults.default, 'chroma')
+    assert.equal(defaults.backends[0].path, join(hub, 'vector_db', 'chroma'))
+    assert.equal(defaults.backends[0].exists, false)
+
+    writeFileSync(join(hub, 'config', 'vector.json'), JSON.stringify({
+      default: 'chroma',
+      targets: ['chroma', 'qdrant'],
+      backends: {
+        chroma: { type: 'chroma', mode: 'local', path: 'custom/vec', collection: 'kb_test' },
+        qdrant: { type: 'qdrant', url: 'http://127.0.0.1:6333', collection: 'kb_qdrant' },
+        off: { type: 'chroma', mode: 'local', path: 'vector_db/off', collection: 'kb_off' },
+      },
+    }), 'utf8')
+    mkdirSync(join(hub, 'custom', 'vec'), { recursive: true })
+    const custom = describeVectorStore(hub)
+    const byName = Object.fromEntries(custom.backends.map((b) => [b.name, b]))
+    assert.equal(byName.chroma.path, join(hub, 'custom', 'vec'))
+    assert.equal(byName.chroma.exists, true)
+    assert.equal(byName.chroma.collection, 'kb_test')
+    assert.equal(byName.chroma.inTargets, true)
+    assert.equal(byName.qdrant.path, '')
+    assert.equal(byName.qdrant.url, 'http://127.0.0.1:6333')
+    assert.equal(byName.off.inTargets, false)
+    assert.equal(byName.off.isDefault, false)
+  } finally {
+    rmSync(home, { recursive: true, force: true })
+  }
+})
+
 test('request fence: loopback host required, cross-site origin rejected', () => {
   assert.equal(isTrustedRequest({ headers: { host: '127.0.0.1:8000' } }), true)
   assert.equal(isTrustedRequest({ headers: { host: 'localhost:8000' } }), true)
@@ -375,6 +414,8 @@ test('config + models: GET/PUT persist settings and expose effective route', asy
     assert.equal(typeof parsed.effectivePython, 'string')
     assert.equal(typeof parsed.effectiveWorkbuddyDir, 'string')
     assert.equal(typeof parsed.effectiveDshDir, 'string')
+    assert.equal(typeof parsed.vector, 'object')
+    assert.equal(Array.isArray(parsed.vector.backends), true)
 
     const put = await harness.request('PUT', '/dsh-kb-distill/config', {
       body: {
@@ -395,6 +436,15 @@ test('config + models: GET/PUT persist settings and expose effective route', asy
     assert.equal(saved.kbReady, true)
     assert.equal(saved.effectiveKbRoot, harness.hub)
     assert.equal(saved.effectivePython, 'python')
+    assert.equal(saved.kbDocsDir, join(harness.hub, 'kb'))
+    assert.equal(saved.kbCardsDir, join(harness.hub, 'cards'))
+    assert.equal(saved.vector.configPath, join(harness.hub, 'config', 'vector.json'))
+    assert.equal(saved.vector.default, 'chroma')
+    assert.equal(saved.vector.backends[0].name, 'chroma')
+    assert.equal(saved.vector.backends[0].collection, 'kb_main_v1')
+    assert.equal(saved.vector.backends[0].inTargets, true)
+    assert.equal(saved.vector.backends[0].path, join(harness.hub, 'vector_db', 'chroma'))
+    assert.equal(saved.vector.backends[0].exists, false)
 
     const reloaded = await harness.request('GET', '/dsh-kb-distill/config')
     assert.equal(JSON.parse(reloaded.text).config.kbRoot, harness.hub)
@@ -621,6 +671,7 @@ test('kb routes: tree, category creation, suggest, sync run/report', async (t) =
     const rep = JSON.parse(report.text)
     assert.equal(rep.docs.cards, 34)
     assert.equal(rep.vector.backends[0].health.ok, true)
+    assert.equal(rep.vectorStore.backends[0].path, join(harness.hub, 'vector_db', 'chroma'))
   } finally {
     await harness.close()
   }

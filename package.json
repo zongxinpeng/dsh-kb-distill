@@ -1,6 +1,6 @@
 {
   "name": "dsh-kb-distill",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "DeepSeek Harness 知识沉淀插件：把 AI 问答整理成单一知识文档并直接写入个人知识库（自动切分检索卡片、同步向量），支持批量整理 WorkBuddy / DSH / DeepSeek 导出会话与增量续整理。",
   "type": "module",
   "main": "lib/index.js",

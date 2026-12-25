@@ -53,7 +53,7 @@ dsh plugin --profile web add dsh-kb-distill
 
 ## 首次配置
 
-打开插件设置卡片，按需填写（全部可留空自动探测）：
+打开插件设置卡片，顶部「知识保存位置」会直接显示当前生效的知识库目录、文档目录、卡片目录与向量库目录；其余设置按需填写（全部可留空自动探测）：
 
 | 设置项 | 说明 | 默认 |
 | --- | --- | --- |
@@ -156,6 +156,8 @@ kb_ops.py report
   - 配置：`~/.dsh-kb-distill/config.json`
   - 入库文档：`<kbRoot>/kb/<分类>/<slug>.md`
   - 卡片与索引：`<kbRoot>/cards/`、`docs_manifest.json`、`catalog.jsonl`、`kb/INDEX.md`
+  - 向量库目录：`<kbRoot>/vector_db/chroma`（默认 Chroma 本地模式；路径与集合可在 `<kbRoot>/config/vector.json` 修改，也支持 qdrant 或远程 HTTP Chroma）
+  - 向量配置：`<kbRoot>/config/vector.json`
   - 旧模式笔记：`~/dsh-kb-notes/<分类>/<标题>.md`
 - 插件不存储 API Key，不读取 `~/.dsh/.credentials.yaml`。
 
